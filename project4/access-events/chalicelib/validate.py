@@ -1,6 +1,11 @@
-"""Data-quality rules R1 to R6 for one access event (given code, 30 Nov)."""
+"""Data-quality rules R1 to R6 for one access event (BRIEF.md, "The rules").
+
+check() returns (normalised_event, None) for a valid event, or (None, reason) for a
+rejected one. Start every reason with the rule number ("R4 bad user_identity"): your
+tests and your file_log use it.
+"""
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone  # noqa: F401  (you will need them)
 
 FIELDS = ["event_id", "building_code", "building_door_id", "user_identity", "access_time", "result"]
 BUILDINGS = {"A01", "B02", "C03", "D04", "E05", "F06", "G07", "H08", "I09", "J10"}
@@ -8,44 +13,63 @@ USER_ID = re.compile(r"^[a-z]{2,3}[0-9][a-z]{1,3}$")
 MAX_FUTURE = timedelta(minutes=5)
 
 
-def to_utc(text):
-    """ISO 8601 with a time zone -> 'YYYY-MM-DDTHH:MM:SSZ' in UTC. Raises ValueError otherwise."""
-    dt = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
-    if dt.tzinfo is None:
-        raise ValueError("no time zone")
-    return dt.astimezone(timezone.utc)
-
-
 def check(event, now=None):
-    """Return (normalised event, None) if valid, or (None, reason)."""
     now = now or datetime.now(timezone.utc)
     if not isinstance(event, dict):
         return None, "R1 not an object"
-    for f in FIELDS:                                                        # R1
+    for f in FIELDS:                                                        # R1 (given)
         if event.get(f) in (None, ""):
             return None, f"R1 missing {f}"
-    if event["building_code"] not in BUILDINGS:                             # R2
-        return None, "R2 unknown building"
-    door = str(event["building_door_id"])
-    if not door.isdigit() or not 10 <= int(door) <= 69:                     # R3
-        return None, "R3 door not 10-69"
-    if not isinstance(event["user_identity"], str) or not USER_ID.match(event["user_identity"]):  # R4
-        return None, "R4 bad user_identity"
-    try:                                                                    # R5
-        t = to_utc(event["access_time"])
-    except (ValueError, TypeError):
-        return None, "R5 access_time not ISO 8601 with time zone"
-    if t > now + MAX_FUTURE:
-        return None, "R5 access_time in the future"
-    if event["result"] not in ("granted", "denied"):                        # R6
-        return None, "R6 result not granted/denied"
-    clean = {f: str(event[f]) for f in FIELDS}
-    clean["access_time"] = t.strftime("%Y-%m-%dT%H:%M:%SZ")
+        
+    
+    building_code = event["building_code"]
+    if not isinstance(building_code, str) or building_code not in BUILDINGS:
+        return None, "R2 invalid building_code"
+
+
+    building_door_id = event["building_door_id"]
+    if (
+        not isinstance(building_door_id, str)
+        or not building_door_id.isascii()
+        or not building_door_id.isdigit()
+        or not 10 <= int(building_door_id) <= 69
+    ):
+        return None, "R3 invalid building_door_id"
+    
+
+    user_identity = event["user_identity"]
+    if not isinstance(user_identity, str) or USER_ID.fullmatch(user_identity) is None:
+        return None, "R4 invalid user_identity"
+    
+    
+    raw_access_time = event["access_time"]
+    if not isinstance(raw_access_time, str):
+        return None, "R5 invalid access_time"
+
+    try:
+        parsed_time = datetime.fromisoformat(raw_access_time.replace("Z", "+00:00"))
+    except ValueError:
+        return None, "R5 invalid access_time"
+
+    if parsed_time.tzinfo is None or parsed_time.utcoffset() is None:
+        return None, "R5 access_time must include a time zone"
+
+    if parsed_time > now + MAX_FUTURE:
+        return None, "R5 access_time is too far in the future"
+
+    if event["result"] not in ("granted", "denied"):
+        return None, "R6 invalid result"
+
+    clean = {field: str(event[field]) for field in FIELDS}
+    clean["access_time"] = parsed_time.astimezone(timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
     return clean, None
 
 
+
 def split(document, now=None):
-    """{"reader", "uploaded_at", "events": [...]} -> (valid, rejected [{index, reason}])."""
+    """Given: {"reader", "uploaded_at", "events": [...]} -> (valid, rejected [{index, reason}])."""
     if not isinstance(document, dict) or not isinstance(document.get("events"), list):
         return [], [{"index": None, "reason": "no 'events' list"}]
     valid, rejected = [], []

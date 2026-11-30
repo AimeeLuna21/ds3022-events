@@ -73,11 +73,12 @@ Answer each in 2-4 sentences, in your own words, with your own numbers.
 
 | Card | Prediction | What I did | Numbers before → after | Explanation |
 |---|---|---|---|---|
-| C1 Same file twice | TODO | TODO | TODO | TODO |
-| C4 Broken config, DLQ, redrive | TODO | TODO | TODO | TODO |
-| TODO (C2, C3, C5 or C6) | TODO | TODO | TODO | TODO |
+| C1 Same file twice | I expected the building/day count to stay the same after the re-upload, `/files` to keep one row for the file, and Lambda to log a second `REPORT`. | Ran `python kit/doors.py normal --files 1`, then `python kit/doors.py again uploads/I09-38/20261130T141121-feb8.json`. | I09 on 2026-11-30: 19 → 19 events; `/files`: 11 → 11 rows; `processed_at`: 14:11:22+00:00 → 14:18:23+00:00; Lambda showed two `REPORT` lines. | The event’s keys are based on its data, so processing it again overwrites the same event items. The file log uses the file key, so the repeat upload updates that row’s `processed_at` instead of adding another row. |
+| C4 Broken config, DLQ, redrive | I expected the misspelled table name to cause three `ResourceNotFoundException` attempts for each file, then send both messages to the DLQ. After correcting the name and redriving, I expected both files to process successfully. | Changed local `ACCESS_TABLE` to `acess`, uploaded two files with `python kit/doors.py normal --files 2`, restored `access`, restarted Lambda, then ran `python kit/redrive.py --go`. | DLQ: 0 → 2 → 0; each file had 3 failed attempts; after redrive Lambda reported `ok`: 4 valid events for I09-60 and 8 for I09-23. | The wrong table name caused a DynamoDB infrastructure error, so the exception propagated and Lambda retried each file before sending it to the DLQ. After the table name was fixed, redrive replayed both events successfully; the DLQ preserved them for recovery. |
+| C2 Reader retries | I expected the building/day count to stay the same because the retry contains the same events, while `/files` gains a row for the new file name. | Ran `python kit/doors.py retry uploads/I09-38/20261130T141121-feb8.json`; it uploaded `uploads/I09-38/20261130T142400-a254.json`. | I09 on 2026-11-30: 19 → 19 events; `/files`: 11 → 12 rows; new file status `ok`, 11 valid; Lambda logged a `REPORT` for the new key. | The retry has a new file name but the same events, so their deterministic keys overwrite the existing event items. Because `file_log` is keyed by file name, the retry creates a separate log row. |
 
-![Lambda terminal during card C4](docs/TODO.png)
+
+![Lambda terminal during card C4](docs/chaos-c4.png)
 
 ## API
 
@@ -85,9 +86,11 @@ _(replace: one example call and a shortened response for each of the five routes
 
 ## Tests
 
-_(replace: how to run them, how many there are, what they cover (one line per test or group), and one test you made fail on purpose to prove it can fail.)_
+I ran `pytest -q` from `project4/access-events`. The suite has 14 tests covering validation rules R1–R6, idempotency, and the API routes.
 
-![check_project.py output](docs/TODO.png)
+To confirm the tests catch a broken rule, I temporarily commented out the R3 door ID check in `chalicelib/validate.py`. The test `test_rules[change2-R3]` failed because the invalid door ID `"7"` was accepted and `reason` was `None`; the assertion raised `AttributeError: 'NoneType' object has no attribute 'startswith'`. I restored the R3 check and ran `pytest -q` again: **14 passed**.
+
+![check_project.py output](docs/check-project.png)
 
 ## Reflection
 

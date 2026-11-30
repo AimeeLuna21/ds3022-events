@@ -7,24 +7,24 @@ Tick them off in your own copy. Add an entry to **PROGRESS.md** (done / next / b
 ## Session 1 · Thu 26 Nov
 
 ### Checkpoint A: key design and stack
-- [ ] The kit is unzipped into `ds3022-events/project4/`, committed and pushed before you change anything
+- [x] The kit is unzipped into `ds3022-events/project4/`, committed and pushed before you change anything
 - [ ] Your key design for P1, P2 and P3 written down (it goes into the README "Data model" and design decision 1)
 
 ### Checkpoint B: first events stored
-- [ ] The four terminals run: emulator, `kit/stack.py create`, `kit/local_lambda.py`, `chalice local`
-- [ ] `python kit/doors.py normal`: the Lambda terminal shows `REPORT ... status: ok`; `/files` shows your files
+- [x] The four terminals run: emulator, `kit/stack.py create`, `kit/local_lambda.py`, `chalice local`
+- [x] `python kit/doors.py normal`: the Lambda terminal shows `REPORT ... status: ok`; `/files` shows your files
 
 ## Session 2 · Mon 30 Nov
 
 ### Checkpoint C: the code pack runs
-- [ ] Your own work committed first (`git add .`, `git commit -m "DP4: before the code pack"`)
-- [ ] The code pack unzipped over `project4/`; `python kit/stack.py recreate`; the Lambda terminal restarted
-- [ ] `python kit/check_project.py`: every live check `OK` (15 of 15); `pytest -q` in `access-events`: 14 passed
+- [x] Your own work committed first (`git add .`, `git commit -m "DP4: before the code pack"`)
+- [x] The code pack unzipped over `project4/`; `python kit/stack.py recreate`; the Lambda terminal restarted
+- [x] `python kit/check_project.py`: every live check `OK` (15 of 15); `pytest -q` in `access-events`: 14 passed
 
 ### Checkpoint D: chaos round (steps in [CHAOS_CARDS.md](CHAOS_CARDS.md))
-- [ ] Card C1 (same file twice) with your prediction and the numbers before and after
-- [ ] Card C4 (broken config, dead-letter queue, redrive) with your prediction and numbers, screenshot of the Lambda terminal in `docs/`
-- [ ] "Chaos round" table in README.md (C2, C3, C5 or C6: optional extra rows)
+- [x] Card C1 (same file twice) with your prediction and the numbers before and after
+- [x] Card C4 (broken config, dead-letter queue, redrive) with your prediction and numbers, screenshot of the Lambda terminal in `docs/`
+- [x] "Chaos round" table in README.md (C2, C3, C5 or C6: optional extra rows)
 
 ### Checkpoint E: tests and evidence
 - [ ] One test made to fail on purpose (comment out one rule in `validate.py`), the failure noted, the rule put back: 14 passed again
