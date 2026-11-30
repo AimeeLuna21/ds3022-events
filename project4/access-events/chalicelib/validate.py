@@ -20,14 +20,49 @@ def check(event, now=None):
     for f in FIELDS:                                                        # R1 (given)
         if event.get(f) in (None, ""):
             return None, f"R1 missing {f}"
-    # TODO C1: R2 building_code is one of BUILDINGS
-    # TODO C2: R3 building_door_id is a whole number from 10 to 69 (it arrives as text, e.g. "23")
-    # TODO C3: R4 user_identity matches USER_ID
-    # TODO C4: R5 access_time is ISO 8601 WITH a time zone, and not more than MAX_FUTURE after now
-    # TODO C5: R6 result is "granted" or "denied"
+        
+    
+    building_code = event["building_code"]
+    if not isinstance(building_code, str) or building_code not in BUILDINGS:
+        return None, "R2 invalid building_code"
+
+
+    building_door_id = event["building_door_id"]
+    if (
+        not isinstance(building_door_id, str)
+        or not building_door_id.isascii()
+        or not building_door_id.isdigit()
+        or not 10 <= int(building_door_id) <= 69
+    ):
+        return None, "R3 invalid building_door_id"
+    
+    
+
+    user_identity = event["user_identity"]
+    if not isinstance(user_identity, str) or USER_ID.fullmatch(user_identity) is None:
+        return None, "R4 invalid user_identity"
+    
+
+        raw_access_time = event["access_time"]
+    if not isinstance(raw_access_time, str):
+        return None, "R5 invalid access_time"
+
+    try:
+        parsed_time = datetime.fromisoformat(raw_access_time.replace("Z", "+00:00"))
+    except ValueError:
+        return None, "R5 invalid access_time"
+
+    if parsed_time.tzinfo is None or parsed_time.utcoffset() is None:
+        return None, "R5 access_time must include a time zone"
+
+    if parsed_time > now + MAX_FUTURE:
+        return None, "R5 access_time is too far in the future"
+    
     # TODO C6: return a normalised copy: the six fields only, as text, access_time converted to UTC
     #          in the form YYYY-MM-DDTHH:MM:SSZ (2026-11-16T00:30:00+01:00 -> 2026-11-15T23:30:00Z)
-    raise NotImplementedError("check")
+    
+    clean = {field: str(event[field]) for field in FIELDS}
+    return clean, None
 
 
 def split(document, now=None):

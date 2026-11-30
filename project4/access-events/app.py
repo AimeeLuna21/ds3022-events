@@ -16,6 +16,7 @@ from chalice import BadRequestError, Chalice, NotFoundError  # noqa: F401  (you 
 
 from chalicelib import model, validate
 
+
 app = Chalice(app_name="access-events")
 app.log.setLevel(logging.INFO)
 
@@ -33,12 +34,36 @@ def on_file(event):
     a broken INFRASTRUCTURE call raises, so the event is retried (and ends in the DLQ)."""
     key = event.key
     app.log.info(f"New object s3://{event.bucket}/{key}")
-    # TODO B1: read the object and deserialise it; a file that is not JSON -> log_file(..., "rejected", ...) and return
-    # TODO B2: validate.split(document) -> valid events (normalised) and rejected rows
-    # TODO B3: write every valid event with the items from your key design (model.py).
-    #          The same event can arrive twice: in a re-uploaded file, in a retry file, even twice in one file.
-    # TODO B4: log_file(key, status, ...) with status ok / partial / rejected, and return a small summary dict
-    raise NotImplementedError("on_file")
+
+    response = s3.get_object(Bucket=event.bucket, Key=key)
+    try:
+        document = json.loads(response["Body"].read())
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        rejected = [{"reason": "file is not valid JSON"}]
+        log_file(key, "rejected", 0, rejected)
+        return {"status": "rejected", "valid": 0, "rejected": 1}
+
+        
+    valid, rejected = validate.split(document)
+    
+    access_table = dynamodb.Table(ACCESS_TABLE)
+    for clean_event in valid:
+        for item in model.items_for(clean_event):
+            access_table.put_item(Item=item)
+
+    if not valid:
+        status = "rejected"
+    elif rejected:
+        status = "partial"
+    else:
+        status = "ok"
+
+    log_file(key, status, len(valid), rejected)
+    return {
+        "status": status,
+        "valid": len(valid),
+        "rejected": len(rejected),
+    }
 
 
 def log_file(key, status, valid, rejected):
@@ -74,7 +99,17 @@ def user_access(user):
 @app.route("/events/{event_id}", methods=["GET"])
 def get_event(event_id):
     """P3. One event by its id; 404 (NotFoundError) if it does not exist."""
-    raise NotImplementedError("P3")  # TODO D4
+    response = dynamodb.Table(ACCESS_TABLE).get_item(
+        Key={
+            "PK": f"EVENT#{event_id}",
+            "SK": "DETAIL",
+        }
+    )
+    item = response.get("Item")
+    if item is None:
+        raise NotFoundError("event not found")
+
+    return model.public(item)
 
 
 @app.route("/files", methods=["GET"])

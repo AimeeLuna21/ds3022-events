@@ -20,13 +20,43 @@ _(replace: a diagram (an image in docs/ or a text diagram) of reader files → b
 
 ## Data model
 
-_(replace: your table(s) and keys. For each access pattern: the partition key value, the sort key value, the operation (Query or GetItem) and one example item. Example layout:)_
-
 | Pattern | Table | Partition key | Sort key | Operation |
 |---|---|---|---|---|
-| P1 building + day | TODO | TODO | TODO | TODO |
-| P2 user, newest first | TODO | TODO | TODO | TODO |
-| P3 one event | TODO | TODO | TODO | TODO |
+| P1 building + day | `access` | `BUILDING#J10#DAY#2026-11-26` | `TIME#2026-11-26T13:39:00Z#EVENT#J10-25-20261126133900-e0cc` | Query, oldest first |
+| P2 user, newest first | `access` | `USER#mst3k` | `TIME#2026-11-26T13:39:00Z#EVENT#J10-25-20261126133900-e0cc` | Query, newest first, `Limit=N` |
+| P3 one event | `access` | `EVENT#J10-25-20261126133900-e0cc` | `DETAIL` | GetItem |
+[
+  {
+    "PK": "BUILDING#J10#DAY#2026-11-26",
+    "SK": "TIME#2026-11-26T13:39:00Z#EVENT#J10-25-20261126133900-e0cc",
+    "event_id": "J10-25-20261126133900-e0cc",
+    "building_code": "J10",
+    "building_door_id": "25",
+    "user_identity": "mst3k",
+    "access_time": "2026-11-26T13:39:00Z",
+    "result": "granted"
+  },
+  {
+    "PK": "USER#mst3k",
+    "SK": "TIME#2026-11-26T13:39:00Z#EVENT#J10-25-20261126133900-e0cc",
+    "event_id": "J10-25-20261126133900-e0cc",
+    "building_code": "J10",
+    "building_door_id": "25",
+    "user_identity": "mst3k",
+    "access_time": "2026-11-26T13:39:00Z",
+    "result": "granted"
+  },
+  {
+    "PK": "EVENT#J10-25-20261126133900-e0cc",
+    "SK": "DETAIL",
+    "event_id": "J10-25-20261126133900-e0cc",
+    "building_code": "J10",
+    "building_door_id": "25",
+    "user_identity": "mst3k",
+    "access_time": "2026-11-26T13:39:00Z",
+    "result": "granted"
+  }
+]
 
 ## Design decisions
 
