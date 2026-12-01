@@ -3,9 +3,6 @@
 **Author:** Aimee Salazar Luna  
 **DS 3022 Data Project 4, Fall 2026**
 
-> There is no interview for this project: this README is where you explain and defend your pipeline. Fill in the title, your name and every italic placeholder, then delete this note. Keep the headings: `kit/check_project.py` looks for them.
-
-
 ## How to run
 
 I ran this project on a Mac with Python 3.11. Everything runs locally, so you do not need an AWS account. I used four terminals in VS Code and named them **Work**, **Emulator**, **Lambda**, and **API**.
