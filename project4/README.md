@@ -150,6 +150,7 @@ The example below shows the three items stored for one badge swipe.
     "result": "granted"
   }
 ]
+```
 
 ## Design decisions
 
