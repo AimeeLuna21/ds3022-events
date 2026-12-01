@@ -114,6 +114,10 @@ When a reader uploads a JSON file to `ds3022-access-events`, the upload triggers
 | P1 building + day | `access` | `BUILDING#J10#DAY#2026-11-26` | `TIME#2026-11-26T13:39:00Z#EVENT#J10-25-20261126133900-e0cc` | Query, oldest first |
 | P2 user, newest first | `access` | `USER#mst3k` | `TIME#2026-11-26T13:39:00Z#EVENT#J10-25-20261126133900-e0cc` | Query, newest first, `Limit=N` |
 | P3 one event | `access` | `EVENT#J10-25-20261126133900-e0cc` | `DETAIL` | GetItem |
+
+The example below shows the three items stored for one badge swipe.
+
+```json
 [
   {
     "PK": "BUILDING#J10#DAY#2026-11-26",
