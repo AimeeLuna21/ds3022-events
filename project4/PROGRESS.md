@@ -13,12 +13,11 @@ Add to the entry at the end of every class, and whenever you stop working. Short
 - Blocked: None.
 
 ## Between sessions · Tue 01 and Wed 02 Dec
-- Done:
-- check_project.py live checks OK (n of 15):
-- Next:
-- Blocked:
+- Done: Finished the README, followed the setup steps from a fresh clone, and ran `python kit/check_project.py`. It printed `READY`, and all 14 tests passed.
+- Next: session 3
+- Blocked: None.
 
 ## Session 3 · Thu 03 Dec
-- Done:
-- Next:
-- Blocked:
+- Done: Finished the README, checked the setup from a fresh clone, and had a classmate follow my instructions. The project ran successfully. `python kit/check_project.py` printed `READY`, and all 14 tests passed. I filled in the Self column in `RUBRIC.md`.
+- Next: Push this progress entry, create and push `dp4-submit`, then submit the repository link and completed rubric on the course platform.
+- Blocked: None.

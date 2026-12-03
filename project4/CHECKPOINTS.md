@@ -8,7 +8,7 @@ Tick them off in your own copy. Add an entry to **PROGRESS.md** (done / next / b
 
 ### Checkpoint A: key design and stack
 - [x] The kit is unzipped into `ds3022-events/project4/`, committed and pushed before you change anything
-- [ ] Your key design for P1, P2 and P3 written down (it goes into the README "Data model" and design decision 1)
+- [x] Your key design for P1, P2 and P3 written down (it goes into the README "Data model" and design decision 1)
 
 ### Checkpoint B: first events stored
 - [x] The four terminals run: emulator, `kit/stack.py create`, `kit/local_lambda.py`, `chalice local`
@@ -27,16 +27,16 @@ Tick them off in your own copy. Add an entry to **PROGRESS.md** (done / next / b
 - [x] "Chaos round" table in README.md (C2, C3, C5 or C6: optional extra rows)
 
 ### Checkpoint E: tests and evidence
-- [ ] One test made to fail on purpose (comment out one rule in `validate.py`), the failure noted, the rule put back: 14 passed again
-- [ ] Screenshot of the `check_project.py` output in `docs/`
-- [ ] PROGRESS.md entry for Session 2; commit and push
+- [x] One test made to fail on purpose (comment out one rule in `validate.py`), the failure noted, the rule put back: 14 passed again
+- [x] Screenshot of the `check_project.py` output in `docs/`
+- [x] PROGRESS.md entry for Session 2; commit and push
 
 ## Session 3 · Thu 03 Dec
 
 ### Checkpoint F: README and submission, in class
-- [ ] README complete: every heading, no `TODO` or `(replace` left; design decisions 1, 3, 4 and 5 answered (2 and 6 are optional: delete their placeholder lines if you skip them)
-- [ ] Self-check: clone your own repository into a new folder and follow your README; fix the first place you got stuck (a peer test with a classmate is welcome too)
-- [ ] `python kit/check_project.py` prints `READY`
-- [ ] `RUBRIC.md` Self column filled; everything committed and pushed
-- [ ] `git tag dp4-submit` and `git push origin dp4-submit`, **last**
-- [ ] Repository link + rubric on the course platform **before the end of the class**
+- [x] README complete: every heading, no `TODO` or `(replace` left; design decisions 1, 3, 4 and 5 answered (2 and 6 are optional: delete their placeholder lines if you skip them)
+- [x] Self-check: clone your own repository into a new folder and follow your README; fix the first place you got stuck (a peer test with a classmate is welcome too)
+- [x] `python kit/check_project.py` prints `READY`
+- [x] `RUBRIC.md` Self column filled; everything committed and pushed
+- [x] `git tag dp4-submit` and `git push origin dp4-submit`, **last**
+- [x] Repository link + rubric on the course platform **before the end of the class**
